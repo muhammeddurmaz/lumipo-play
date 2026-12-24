@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Lumipo</title>
+<meta name="description" content="Ponponları diz, büyüt, ör. Tek parmakla oynanan ponpon ve örgü bulmacası.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lumipo">
+<link rel="icon" href="simge.png">
+<link rel="apple-touch-icon" href="simge.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ffd27a">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f59a4e;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block;outline:0;touch-action:none}
+#yukle{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 36%,#ffe2a0,#f59a4e 55%,#c7583f);color:#fff4e3;font:800 17px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;text-align:center;transition:opacity .5s}
+#yukle b{font-size:64px;line-height:1;text-shadow:0 5px 0 #3b1f4f,0 9px 24px #3b1f4f88}
+#yol{width:210px;height:18px;border-radius:9px;background:#3b1f4f66;overflow:hidden}
+#dolu{height:100%;width:2%;border-radius:9px;background:#ffc23d;transition:width .2s}
+#yazi{padding-inline:28px;text-wrap:balance}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" media="print" onload="this.media='all'">
+</head>
+<body>
+<canvas id="canvas">Bu tarayıcı oyunu açamıyor.</canvas>
+<div id="yukle"><b>Lumipo</b><div id="yol"><div id="dolu"></div></div><div id="yazi">Ponponlar hazırlanıyor…</div></div>
+<script>
+// Motor sıkıştırılmış gelir ve tarayıcıda açılır: telefonda üçte biri kadar veri iner.
+const asilFetch = window.fetch.bind(window);
+let inen = 0;
+const say = (govde) => govde.pipeThrough(new TransformStream({ transform(parca, k) { inen += parca.byteLength; ilerle(); k.enqueue(parca); } }));
+const TOPLAM = 16534623;
+const SURUM = '?v=27607057a5';
+function ilerle() { document.getElementById('dolu').style.width = Math.min(97, inen / TOPLAM * 97) + '%'; }
+window.fetch = async (adres, secenek) => {
+	const yol = String(adres && adres.url || adres);
+	if (/\.wasm$/.test(yol) && window.DecompressionStream) {
+		const c = await asilFetch(yol.replace(/\.wasm$/, '.wasm.gz.bin') + SURUM);
+		if (c.ok) return new Response(say(c.body).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } });
+	}
+	const c = await asilFetch(/\.pck$/.test(yol) ? yol + SURUM : adres, secenek);
+	return c.ok && c.body && /\.(pck|wasm)$/.test(yol) ? new Response(say(c.body), { headers: c.headers }) : c;
+};
+</script>
+<script src="index.js?v=27607057a5"></script>
+<script>
+const ayar = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6984544,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const yukle = document.getElementById('yukle');
+const hata = (e) => { document.getElementById('yol').hidden = true; document.getElementById('yazi').textContent = 'Oyun açılamadı. Sayfayı yenileyip bir daha dene. (' + (e && e.message || e) + ')'; };
+const eksik = Engine.getMissingFeatures({ threads: false });
+if (eksik.length) hata(eksik.join(', '));
+else new Engine(ayar).startGame({}).then(() => { yukle.style.opacity = 0; setTimeout(() => yukle.remove(), 550); }, hata);
+</script>
+</body>
+</html>
+
