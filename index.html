@@ -31,7 +31,7 @@ const asilFetch = window.fetch.bind(window);
 let inen = 0;
 const say = (govde) => govde.pipeThrough(new TransformStream({ transform(parca, k) { inen += parca.byteLength; ilerle(); k.enqueue(parca); } }));
 const TOPLAM = 16534623;
-const SURUM = '?v=27607057a5';
+const SURUM = '?v=909d0396e7';
 function ilerle() { document.getElementById('dolu').style.width = Math.min(97, inen / TOPLAM * 97) + '%'; }
 window.fetch = async (adres, secenek) => {
 	const yol = String(adres && adres.url || adres);
@@ -43,7 +43,7 @@ window.fetch = async (adres, secenek) => {
 	return c.ok && c.body && /\.(pck|wasm)$/.test(yol) ? new Response(say(c.body), { headers: c.headers }) : c;
 };
 </script>
-<script src="index.js?v=27607057a5"></script>
+<script src="index.js?v=909d0396e7"></script>
 <script>
 const ayar = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6984544,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const yukle = document.getElementById('yukle');
