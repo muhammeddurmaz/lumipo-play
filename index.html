@@ -19,6 +19,12 @@ canvas{display:block;outline:0;touch-action:none}
 #yol{width:210px;height:18px;border-radius:9px;background:#3b1f4f66;overflow:hidden}
 #dolu{height:100%;width:2%;border-radius:9px;background:#ffc23d;transition:width .2s}
 #yazi{padding-inline:28px;text-wrap:balance}
+#paylas{position:fixed;inset:0;display:grid;place-content:center;background:#3b1f4fb8;touch-action:auto}
+#paylas>div{display:grid;gap:12px;width:min(320px,84vw);padding:22px 18px;border-radius:26px;background:#fff4e3;color:#3b1f4f;font:800 18px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;text-align:center}
+#paylas b{font-size:24px}
+#paylas input{min-width:0;padding:12px;border:2px solid #ecd3ba;border-radius:14px;background:#fff;color:#3b1f4f;font:16px ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+#paylas button{min-height:54px;border:0;border-radius:18px;background:#ffc23d;box-shadow:0 4px 0 #d8932a;color:#3b1f4f;font:inherit}
+#paylas .kapat{background:#f3d5bd;box-shadow:0 4px 0 #cfa98c}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" media="print" onload="this.media='all'">
 </head>
@@ -30,8 +36,8 @@ canvas{display:block;outline:0;touch-action:none}
 const asilFetch = window.fetch.bind(window);
 let inen = 0;
 const say = (govde) => govde.pipeThrough(new TransformStream({ transform(parca, k) { inen += parca.byteLength; ilerle(); k.enqueue(parca); } }));
-const TOPLAM = 39469491;
-const SURUM = '?v=88c73eb143';
+const TOPLAM = 39443971;
+const SURUM = '?v=6a00092499';
 function ilerle() { document.getElementById('dolu').style.width = Math.min(97, inen / TOPLAM * 97) + '%'; }
 window.fetch = async (adres, secenek) => {
 	const yol = String(adres && adres.url || adres);
@@ -43,9 +49,44 @@ window.fetch = async (adres, secenek) => {
 	return c.ok && c.body && /\.(pck|wasm)$/.test(yol) ? new Response(say(c.body), { headers: c.headers }) : c;
 };
 </script>
-<script src="index.js?v=88c73eb143"></script>
 <script>
-const ayar = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":29919412,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// Oyundan paylaşma (scripts/ui/share.gd çağırır). 0: paylaşma sayfası, 1: kopyalandı, 2: bağlantı ekranda gösterildi.
+function lumipoGoster(soz, adres) {
+	document.getElementById('paylas')?.remove();
+	const k = document.createElement('div');
+	k.id = 'paylas';
+	k.innerHTML = '<div><b>Bağlantın hazır</b><input readonly><button>Kopyala</button><button class="kapat">Kapat</button></div>';
+	const kutu = k.querySelector('input'), [al, kapat] = k.querySelectorAll('button');
+	kutu.value = adres;
+	al.onclick = async () => {
+		try { await navigator.clipboard.writeText(soz + ' ' + adres); } catch { kutu.focus(); kutu.select(); kutu.setSelectionRange(0, 9999); document.execCommand('copy'); }
+		al.textContent = 'Kopyalandı!';
+	};
+	kapat.onclick = () => k.remove();
+	document.body.append(k);
+}
+window.lumipoPaylas = (soz, adres) => {
+	const goster = () => lumipoGoster(soz, adres);
+	if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+		navigator.share({ text: soz, url: adres }).catch((e) => { if (e.name !== 'AbortError') goster(); });
+		return 0;
+	}
+	if (navigator.clipboard && window.isSecureContext) {
+		navigator.clipboard.writeText(soz + ' ' + adres).catch(goster);
+		return 1;
+	}
+	goster();
+	return 2;
+};
+window.lumipoGelen = () => {
+	const kod = location.hash.slice(1);
+	if (/^[fs]=/.test(kod)) history.replaceState(null, '', location.pathname + location.search);
+	return kod;
+};
+</script>
+<script src="index.js?v=6a00092499"></script>
+<script>
+const ayar = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30278716,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const yukle = document.getElementById('yukle');
 const hata = (e) => { document.getElementById('yol').hidden = true; document.getElementById('yazi').textContent = 'Oyun açılamadı. Sayfayı yenileyip bir daha dene. (' + (e && e.message || e) + ')'; };
 const eksik = Engine.getMissingFeatures({ threads: false });
