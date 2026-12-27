@@ -32,18 +32,19 @@ canvas{display:block;outline:0;touch-action:none}
 <canvas id="canvas">Bu tarayıcı oyunu açamıyor.</canvas>
 <div id="yukle"><b>Lumipo</b><div id="yol"><div id="dolu"></div></div><div id="yazi">Ponponlar hazırlanıyor…</div></div>
 <script>
-// Motor sıkıştırılmış gelir ve tarayıcıda açılır: telefonda üçte biri kadar veri iner.
+// Motor ve oyun paketi sıkıştırılmış gelir, tarayıcıda açılır: motor üçte birine, paket yaklaşık %8 küçülür.
 const asilFetch = window.fetch.bind(window);
 let inen = 0;
 const say = (govde) => govde.pipeThrough(new TransformStream({ transform(parca, k) { inen += parca.byteLength; ilerle(); k.enqueue(parca); } }));
-const TOPLAM = 39443971;
-const SURUM = '?v=6a00092499';
+const TOPLAM = 37274894;
+const SURUM = '?v=724b1d3f9a';
 function ilerle() { document.getElementById('dolu').style.width = Math.min(97, inen / TOPLAM * 97) + '%'; }
 window.fetch = async (adres, secenek) => {
 	const yol = String(adres && adres.url || adres);
-	if (/\.wasm$/.test(yol) && window.DecompressionStream) {
-		const c = await asilFetch(yol.replace(/\.wasm$/, '.wasm.gz.bin') + SURUM);
-		if (c.ok) return new Response(say(c.body).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } });
+	const tur = /\.(wasm|pck)$/.exec(yol);
+	if (tur && window.DecompressionStream) {
+		const c = await asilFetch(yol + '.gz.bin' + SURUM);
+		if (c.ok) return new Response(say(c.body).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': tur[1] === 'wasm' ? 'application/wasm' : 'application/octet-stream' } });
 	}
 	const c = await asilFetch(/\.pck$/.test(yol) ? yol + SURUM : adres, secenek);
 	return c.ok && c.body && /\.(pck|wasm)$/.test(yol) ? new Response(say(c.body), { headers: c.headers }) : c;
@@ -84,9 +85,9 @@ window.lumipoGelen = () => {
 	return kod;
 };
 </script>
-<script src="index.js?v=6a00092499"></script>
+<script src="index.js?v=724b1d3f9a"></script>
 <script>
-const ayar = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30278716,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const ayar = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30568732,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const yukle = document.getElementById('yukle');
 const hata = (e) => { document.getElementById('yol').hidden = true; document.getElementById('yazi').textContent = 'Oyun açılamadı. Sayfayı yenileyip bir daha dene. (' + (e && e.message || e) + ')'; };
 const eksik = Engine.getMissingFeatures({ threads: false });
